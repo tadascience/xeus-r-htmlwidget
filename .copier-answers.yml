@@ -11,6 +11,6 @@ kind: frontend
 labextension_name: xeus_r_htmlwidget
 project_short_description: A JupyterLab extension to display R htmlwidget
 python_name: xeus_r_htmlwidget
-repository: https://github.com/romainfrancois/xeus-r-htmlwidget
+repository: https://github.com/tadascience/xeus-r-htmlwidget
 test: false
 

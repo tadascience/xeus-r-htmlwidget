@@ -1,6 +1,6 @@
 # xeus_r_htmlwidget
 
-[![Github Actions Status](https://github.com/romainfrancois/xeus-r-htmlwidget/workflows/Build/badge.svg)](https://github.com/romainfrancois/xeus-r-htmlwidget/actions/workflows/build.yml)
+[![Github Actions Status](https://github.com/tadascience/xeus-r-htmlwidget/workflows/Build/badge.svg)](https://github.com/tadascience/xeus-r-htmlwidget/actions/workflows/build.yml)
 
 A JupyterLab extension to display R htmlwidget
 

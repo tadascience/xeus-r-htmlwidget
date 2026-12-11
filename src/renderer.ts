@@ -3,14 +3,21 @@ import { Widget } from '@lumino/widgets';
 import { getComm, subscribe, subscribeClose } from './comms';
 import { ensureRuntime } from './runtime';
 import { loadDependencies } from './dependencies';
-import { ensureShiny, setInputHandler, getOutputBindingForElement, dispatchCustomMessage, removeInputHandler } from './shiny';
+import {
+  ensureShiny,
+  setInputHandler,
+  getOutputBindingForElement,
+  dispatchCustomMessage,
+  removeInputHandler
+} from './shiny';
 import type { JSONValue } from '@lumino/coreutils';
 import type { Kernel } from '@jupyterlab/services';
 
-export const MIME_TYPE =
-  'application/vnd.jupyter.r-htmlwidget+json';
+export const MIME_TYPE = 'application/vnd.jupyter.r-htmlwidget+json';
 
 declare global {
+  // Augments the DOM's global Window: the name is fixed.
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   interface Window {
     HTMLWidgets: {
       widget: (definition: any) => void;
@@ -25,8 +32,8 @@ ensureShiny();
 
 export class HTMLWidgetRenderer
   extends Widget
-  implements IRenderMime.IRenderer {
-
+  implements IRenderMime.IRenderer
+{
   private _comm: Kernel.IComm | null = null;
   private _elementId: string | null = null;
   private unsubscribe?: () => void;
@@ -35,14 +42,13 @@ export class HTMLWidgetRenderer
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
     this.disposeView();
 
-    const data = model.data[MIME_TYPE] as
-      unknown as { comm_id: string };
+    const data = model.data[MIME_TYPE] as unknown as { comm_id: string };
 
     const comm = getComm(data.comm_id);
 
     if (!comm) {
-        this.node.textContent = 'HTML widget comm not found';
-        return;
+      this.node.textContent = 'HTML widget comm not found';
+      return;
     }
     this._comm = comm;
 
@@ -59,12 +65,12 @@ export class HTMLWidgetRenderer
       switch (message.method) {
         case 'init': {
           this.node.innerHTML = message.payload;
-        
+
           const el = this.node.querySelector<HTMLElement>('.html-widget');
           if (!el) {
             break;
           }
-          
+
           const script = this.node.querySelector<HTMLScriptElement>(
             `script[data-for="${el.id}"]`
           );
@@ -81,9 +87,9 @@ export class HTMLWidgetRenderer
             console.warn(`No output binding for ${el.id}`);
             break;
           }
-          
+
           const data = JSON.parse(script.textContent);
-        
+
           (window as any).HTMLWidgets.shinyMode = true;
 
           setInputHandler(el.id, (name, value) => {
@@ -101,7 +107,7 @@ export class HTMLWidgetRenderer
               ...data,
               deps: []
             });
-          } catch(error) {
+          } catch (error) {
             removeInputHandler(el.id);
             this._elementId = null;
             throw error;
@@ -111,7 +117,7 @@ export class HTMLWidgetRenderer
             method: 'initialized',
             id: this._elementId
           });
-        
+
           break;
         }
 
@@ -132,11 +138,11 @@ export class HTMLWidgetRenderer
           break;
 
         case 'custom': {
-          console.log("custom message", message);
+          console.log('custom message', message);
           dispatchCustomMessage(message.type, message.message);
           break;
         }
-      };
+      }
     });
 
     await ensureRuntime(
@@ -145,35 +151,35 @@ export class HTMLWidgetRenderer
           comm.send({ method: 'runtime' });
         }
       },
-      callback => subscribe(data.comm_id, message => {
-        if (this.isActive(comm) && message.method === 'runtime') {
-          callback(message.content);
-        }
-      })
+      callback =>
+        subscribe(data.comm_id, message => {
+          if (this.isActive(comm) && message.method === 'runtime') {
+            callback(message.content);
+          }
+        })
     );
 
     if (!this.isActive(comm)) {
       return;
     }
-    
-    comm.send({
-        method: 'dependencies'
-    });
 
+    comm.send({
+      method: 'dependencies'
+    });
   }
 
   private disposeView(): void {
     this.unsubscribeClose?.();
     this.unsubscribeClose = undefined;
-  
+
     this.unsubscribe?.();
     this.unsubscribe = undefined;
-  
+
     if (this._elementId) {
       removeInputHandler(this._elementId);
       this._elementId = null;
     }
-  
+
     this._comm = null;
     this.node.replaceChildren();
   }

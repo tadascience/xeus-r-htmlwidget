@@ -1,4 +1,4 @@
-import type { DependenciesMessage } from './comms';
+import type { IDependenciesMessage } from './comms';
 
 const scripts = new Map<string, Promise<void>>();
 const stylesheets = new Map<string, Promise<void>>();
@@ -60,12 +60,10 @@ function loadStylesheet(url: string): Promise<void> {
 }
 
 export async function loadDependencies(
-  message: DependenciesMessage
+  message: IDependenciesMessage
 ): Promise<void> {
   for (const dependency of message.dependencies) {
-    await Promise.all(
-      dependency.stylesheets.map(loadStylesheet)
-    );
+    await Promise.all(dependency.stylesheets.map(loadStylesheet));
 
     for (const url of dependency.scripts) {
       await loadScript(url);

@@ -3,10 +3,7 @@ import {
   JupyterFrontEndPlugin
 } from '@jupyterlab/application';
 
-import {
-  INotebookTracker,
-  NotebookPanel
-} from '@jupyterlab/notebook';
+import { INotebookTracker, NotebookPanel } from '@jupyterlab/notebook';
 
 import type { Kernel } from '@jupyterlab/services';
 
@@ -39,17 +36,14 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const setupNotebook = async (panel: NotebookPanel) => {
       await panel.sessionContext.ready;
-    
+
       const kernel = panel.sessionContext.session?.kernel;
-    
+
       if (kernel && !registered.has(kernel)) {
         registerCommTarget(kernel);
         registered.add(kernel);
-    
-        console.log(
-          'Registered htmlwidget comm target for kernel:',
-          kernel.id
-        );
+
+        console.log('Registered htmlwidget comm target for kernel:', kernel.id);
       }
     };
 

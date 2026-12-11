@@ -3,39 +3,36 @@ import type { JSONValue } from '@lumino/coreutils';
 
 export const COMM_TARGET = 'xeus-r.htmlwidget';
 
-export interface InitMessage {
+export interface IInitMessage {
   method: 'init';
   payload: string;
 }
 
-export interface Dependency {
+export interface IDependency {
   name: string;
   version: string;
   scripts: string[];
   stylesheets: string[];
 }
 
-export interface DependenciesMessage {
+export interface IDependenciesMessage {
   method: 'dependencies';
-  dependencies: Dependency[];
+  dependencies: IDependency[];
 }
 
-export interface RuntimeMessage {
+export interface IRuntimeMessage {
   method: 'runtime';
   content: string; // base64
 }
 
-interface CustomMessage {
+interface ICustomMessage {
   method: 'custom';
   type: string;
   message: JSONValue;
 }
 
-export type HTMLWidgetMessage = 
-  | InitMessage
-  | DependenciesMessage
-  | RuntimeMessage
-  | CustomMessage;
+export type HTMLWidgetMessage =
+  IInitMessage | IDependenciesMessage | IRuntimeMessage | ICustomMessage;
 
 const comms = new Map<string, Kernel.IComm>();
 
@@ -71,10 +68,7 @@ export function subscribeClose(
   };
 }
 
-const listeners = new Map<
-  string,
-  Set<(message: HTMLWidgetMessage) => void>
->();
+const listeners = new Map<string, Set<(message: HTMLWidgetMessage) => void>>();
 
 export function subscribe(
   id: string,
@@ -98,12 +92,10 @@ export function subscribe(
   };
 }
 
-export function registerCommTarget(
-  kernel: Kernel.IKernelConnection
-): void {
+export function registerCommTarget(kernel: Kernel.IKernelConnection): void {
   kernel.registerCommTarget(COMM_TARGET, (comm, msg) => {
     console.log('htmlwidget comm opened:', comm.commId);
-    
+
     comms.set(comm.commId, comm);
 
     comm.onMsg = msg => {
@@ -127,7 +119,7 @@ export function registerCommTarget(
       }
 
       console.log('htmlwidget comm closed:', comm.commId);
-      
+
       comms.delete(comm.commId);
       listeners.delete(comm.commId);
     };
